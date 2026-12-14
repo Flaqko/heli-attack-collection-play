@@ -7,6 +7,9 @@ import {bindFpsShortcut} from '../src/fps-counter.js'
 bindFpsShortcut()
 
 const collection = document.querySelector('.collection')
+// The host already provides the player frame and fullscreen controls.
+const embeddedPlayer = window.self !== window.top
+collection.classList.toggle('embedded-player', embeddedPlayer)
 const menuButton = document.querySelector('#collection-menu')
 const picker = document.querySelector('.games')
 const player = document.querySelector('#collection-player')
@@ -117,7 +120,7 @@ function openGame(game) {
   }
   const url = new URL(game.page, document.baseURI).href
   opening = {previous: frame.contentDocument, timer: setTimeout(() => {
-    loadingMessage.textContent = 'Opening ' + game.name + '…'
+    loadingMessage.textContent = 'Opening ' + game.name + 'â€¦'
     loader.hidden = false
   }, loadingDelay)}
   frame.contentWindow.location.replace(url)
@@ -182,7 +185,7 @@ frame.addEventListener('load', () => {
     checkFirstFrame()
   }
   const resize = () => {
-    const collectionFullscreen = fullscreenAction.active()
+    const collectionFullscreen = fullscreenAction.active() || embeddedPlayer
     root.classList.toggle('collection-fullscreen', collectionFullscreen)
     if (collectionFullscreen) {
       frame.style.removeProperty('height')
