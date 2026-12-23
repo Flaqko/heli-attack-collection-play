@@ -7,6 +7,7 @@ import {bindFpsShortcut} from '../src/fps-counter.js'
 bindFpsShortcut()
 
 const collection = document.querySelector('.collection')
+collection.classList.toggle('embedded-player', window.self !== window.top)
 const menuButton = document.querySelector('#collection-menu')
 const picker = document.querySelector('.games')
 const player = document.querySelector('#collection-player')
