@@ -23,8 +23,6 @@ const titles = {
   'heli-attack-3': {name: 'Heli Attack 3', page: '../index.html?v=level-start-1'},
 }
 let active
-let sizeObserver
-let resizeFrame
 let loadObserver
 let opening
 let introAudio
@@ -53,7 +51,7 @@ for (const link of links) {
   })
 }
 
-const fullscreenAction = createFullscreenAction(collection, () => resizeFrame?.())
+const fullscreenAction = createFullscreenAction(collection)
 window.collectionFullscreen = fullscreenAction
 const quickMenu = createCollectionMenu(collection, {
   fullscreenAction,
@@ -98,15 +96,12 @@ window.getCollectionIntroAudioContext = gameDocument =>
   introAudio?.game === active && frame.contentDocument === gameDocument ? introAudio?.context : undefined
 
 function openGame(game) {
-  resizeFrame = undefined
-  sizeObserver?.disconnect()
   loadObserver?.disconnect()
   clearTimeout(opening?.timer)
   loader.hidden = true
   retry.hidden = true
   spinner.hidden = false
   loadingMessage.textContent = ''
-  frame.style.removeProperty('height')
   frame.title = game?.name ?? 'Heli Attack'
   frame.inert = Boolean(game)
   if (!game) {
@@ -150,10 +145,6 @@ function selectGame() {
   picker.hidden = Boolean(game)
   menuButton.hidden = Boolean(game)
   collection.classList.toggle('is-playing', Boolean(game))
-  for (const link of links) {
-    if (link.dataset.game === id && game) link.setAttribute('aria-current', 'page')
-    else link.removeAttribute('aria-current')
-  }
   openGame(game)
   if (!game) picker.querySelector('a')?.focus({preventScroll: true})
 }
@@ -169,7 +160,7 @@ frame.addEventListener('load', () => {
     return
   }
   const root = document.documentElement
-  root.classList.add('in-collection')
+  root.classList.add('in-collection', 'collection-fullscreen')
   if (attempt) {
     function checkFirstFrame() {
       if (opening !== attempt || frame.contentDocument !== document) return
@@ -181,21 +172,6 @@ frame.addEventListener('load', () => {
     loadObserver.observe(root, {attributes: true, attributeFilter: ['data-collection-load']})
     checkFirstFrame()
   }
-  const resize = () => {
-    const collectionFullscreen = fullscreenAction.active()
-    root.classList.toggle('collection-fullscreen', collectionFullscreen)
-    if (collectionFullscreen) {
-      frame.style.removeProperty('height')
-      return
-    }
-    if (!document.fullscreenElement) frame.style.height = Math.ceil(game.getBoundingClientRect().height) + 'px'
-  }
-  sizeObserver?.disconnect()
-  sizeObserver = new ResizeObserver(resize)
-  sizeObserver.observe(game)
-  document.addEventListener('fullscreenchange', resize)
-  resizeFrame = resize
-  resize()
 })
 
 window.addEventListener('hashchange', selectGame)
